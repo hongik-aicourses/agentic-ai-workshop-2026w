@@ -40,7 +40,15 @@ With `"claude"`, add your key in Colab's **Secrets** panel (the key icon on the 
 
 ## Day 1 notebooks
 
-The notebook links appear here before the session.
+In the order of the code walkthrough. 실습 순서대로입니다.
+
+| # | Notebook | Runs on | |
+|---|---|---|---|
+| 1 | [Attention by hand](notebooks/day1/01_attention_by_hand.ipynb) | numpy only | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/01_attention_by_hand.ipynb) |
+| 2 | [The next token](notebooks/day1/02_next_token.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/02_next_token.ipynb) |
+| 3 | [Attention in a model](notebooks/day1/03_attention_in_a_model.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/03_attention_in_a_model.ipynb) |
+| 4 | [The KV cache](notebooks/day1/04_kv_cache.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/04_kv_cache.ipynb) |
+| 5 | [From a chat to an agent](notebooks/day1/05_chat_to_agent.ipynb) | MODEL switch: local Qwen2.5-3B or Claude | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/05_chat_to_agent.ipynb) |
 
 ## Licence
 
