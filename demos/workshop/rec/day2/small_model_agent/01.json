@@ -1,1 +1,0 @@
-{"step": "one_reply", "recorded_at": "2026-12-17 09:10", "secs": 1.13, "items": [{"kind": "code", "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Busan\", \"unit\": \"F\"}}\n</tool_call>", "lang": "text"}]}

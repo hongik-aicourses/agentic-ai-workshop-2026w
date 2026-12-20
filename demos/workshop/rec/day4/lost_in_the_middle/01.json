@@ -1,1 +1,0 @@
-{"step": "one_trial", "recorded_at": "2026-12-17 09:14", "secs": 0.57, "items": [{"kind": "table", "rows": [["line 75 of 150", "2610", "34709", "67156", "no"]], "cols": ["position", "prompt tokens", "code", "answer", "correct"], "title": ""}]}

@@ -51,17 +51,14 @@ In the order of the code walkthrough. 실습 순서대로입니다.
 
 ## Demos in the browser
 
-Nothing to install; they run in the browser. 설치 없이 브라우저에서 실행됩니다.
+Day 1. Nothing to install; they run in the browser. 설치 없이 브라우저에서 실행됩니다. The demos of the other days are posted with their slides.
 
 | Demo | What it shows |
 |---|---|
-| [The workshop's step pages](demos/workshop/) | every notebook of the five days, step by step, with the code and the recorded output of each step (the same code as the notebooks) |
-| [Attention pooling](demos/mlf/week11-attention/) | a query, keys and values; the weights of attention pooling (Day 1) |
-| [Self-attention on a sentence](demos/mlf/week11-self-attention/) | self-attention on "the cat sat on the mat", two heads, with and without the mask (Day 1) |
-| [Sampling](demos/mlf/week13-sampling/) | the decode loop of a character model, temperature, top-k and top-p (Day 1) |
-| [The tool-use loop](demos/tool-loop/) | recorded runs of the loop: the model, the program, the tools and every message (Day 3) |
-| [Instruction tuning](demos/mlf/instruction-tuning/) | how a base model becomes a chat model: instruction–response pairs and the loss on the response only (Day 3) |
-| [The KV cache](demos/mlf/week13-kvcache/) | what the decode loop keeps from earlier tokens (Day 4) |
+| [Day 1 step by step](demos/day1/) | the Day 1 notebooks step by step: the code and the recorded output of each step, the same code as the notebooks. Nothing runs here; settings such as the temperature can be set to values recorded in advance. To run or change the code, use the notebooks in Colab |
+| [Attention pooling](demos/mlf/week11-attention/) | a query, keys and values; the weights of attention pooling |
+| [Self-attention on a sentence](demos/mlf/week11-self-attention/) | self-attention on "the cat sat on the mat", two heads, with and without the mask |
+| [Sampling](demos/mlf/week13-sampling/) | the decode loop of a character model, temperature, top-k and top-p |
 
 The ML Foundations demonstrations are licensed CC BY-NC-SA 4.0 ([licence](demos/mlf/LICENSE)).
 

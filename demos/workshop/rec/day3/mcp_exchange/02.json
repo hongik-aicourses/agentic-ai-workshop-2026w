@@ -1,1 +1,0 @@
-{"step": "initialized", "recorded_at": "2026-12-17 09:15", "secs": 0.0, "items": [{"kind": "json", "text": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"notifications/initialized\"\n}", "title": "host → server"}, {"kind": "note", "text": "reply: None"}]}

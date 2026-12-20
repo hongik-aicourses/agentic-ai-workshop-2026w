@@ -1,1 +1,0 @@
-{"step": "first_reply", "recorded_at": "2026-12-17 09:15", "secs": 2.34, "items": [{"kind": "messages", "messages": [{"role": "assistant", "content": [{"id": "toolu_01BJNvrhiKF9w6Mgb6BdU1hp", "caller": {"type": "direct"}, "input": {"city": "Seoul"}, "name": "get_weather", "type": "tool_use"}]}], "title": "stop_reason: tool_use"}]}

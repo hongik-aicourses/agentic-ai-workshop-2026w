@@ -1,0 +1,1 @@
+{"step": "scores", "params": {"scale": false}, "recorded_at": "2026-12-21 08:45", "secs": 0.0, "items": [{"kind": "bars", "labels": ["The", "brown", "dog", "ran"], "values": [1.0, 1.1, 1.7000000000000002, 0.3], "title": "score q·k", "fmt": "{:.3f}", "highlight": null}]}

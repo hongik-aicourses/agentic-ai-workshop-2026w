@@ -1,1 +1,0 @@
-{"step": "where", "recorded_at": "2026-12-17 09:29", "secs": 0.0, "items": [{"kind": "table", "rows": [["0", "user", "text", ""], ["1", "assistant", "tool_use", ""], ["2", "user", "tool_result", "yes"]], "cols": ["message", "role", "block", "contains the instruction"], "title": ""}]}
