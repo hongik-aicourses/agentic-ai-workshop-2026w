@@ -49,6 +49,21 @@ In the order of the code walkthrough. 실습 순서대로입니다.
 | 3 | [Attention in a model](notebooks/day1/03_attention_in_a_model.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/03_attention_in_a_model.ipynb) |
 | 4 | [From a chat to an agent](notebooks/day1/04_chat_to_agent.ipynb) | MODEL switch: local Qwen2.5-3B or Claude | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/04_chat_to_agent.ipynb) |
 
+## Demos in the browser
+
+Nothing to install; they run in the browser. 설치 없이 브라우저에서 실행됩니다.
+
+| Demo | What it shows |
+|---|---|
+| [The workshop's step pages](demos/workshop/) | every notebook of the five days, step by step, with the code and the recorded output of each step (the same code as the notebooks) |
+| [Attention pooling](demos/mlf/week11-attention/) | a query, keys and values; the weights of attention pooling (Day 1) |
+| [Self-attention on a sentence](demos/mlf/week11-self-attention/) | self-attention on "the cat sat on the mat", two heads, with and without the mask (Day 1) |
+| [Sampling](demos/mlf/week13-sampling/) | the decode loop of a character model, temperature, top-k and top-p (Day 1) |
+| [The tool-use loop](demos/tool-loop/) | recorded runs of the loop: the model, the program, the tools and every message (Day 3) |
+| [The KV cache](demos/mlf/week13-kvcache/) | what the decode loop keeps from earlier tokens (Day 4) |
+
+The ML Foundations demonstrations are licensed CC BY-NC-SA 4.0 ([licence](demos/mlf/LICENSE)).
+
 ## Licence
 
 Code: MIT. Teaching materials: CC BY-SA 4.0; the slides adapt material from *Dive into Deep Learning*

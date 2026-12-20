@@ -1,0 +1,1 @@
+{"step": "run", "recorded_at": "2026-12-17 09:14", "secs": 0.0, "items": [{"kind": "table", "rows": [["get_weather", "{\"city\": \"Seoul\"}", "{\"city\": \"Seoul\", \"temperature_c\": -4, \"sky\": \"clear\", \"wind_kmh\": 12}"]], "cols": ["tool", "input", "result"], "title": ""}]}

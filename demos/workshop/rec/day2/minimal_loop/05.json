@@ -1,0 +1,1 @@
+{"step": "token_budget", "recorded_at": "2026-12-17 09:09", "secs": 9.95, "items": [{"kind": "table", "rows": [["1", "tool_use", "691"], ["2", "tool_use", "1573"]], "cols": ["turn", "stop_reason", "tokens used so far"], "title": ""}, {"kind": "note", "text": "stopped on: token budget. Answer: (none: the last message is a tool result)"}]}

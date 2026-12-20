@@ -1,0 +1,1 @@
+{"step": "lengths_step", "recorded_at": "2026-12-17 09:15", "secs": 0.17, "items": [{"kind": "table", "rows": [["250", "13", "15", "0.9"], ["500", "14", "11", "1.3"], ["1000", "19", "11", "1.7"], ["2000", "70", "12", "5.7"]], "cols": ["tokens so far", "without a cache (ms)", "with the cache (ms)", "ratio"], "title": ""}]}

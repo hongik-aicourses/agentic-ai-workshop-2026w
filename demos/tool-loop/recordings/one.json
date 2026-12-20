@@ -1,0 +1,157 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "low",
+ "question": "What is the weather in Seoul right now?",
+ "recorded_at": "2026-11-12 13:27",
+ "events": [
+  {
+   "step": "tools",
+   "mark": null,
+   "data": {
+    "tools": [
+     {
+      "name": "get_weather",
+      "description": "Current temperature and sky for a city in Korea. Use it for questions about today's weather. unit is 'C' (Celsius) or 'F' (Fahrenheit).",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "city": {
+         "type": "string",
+         "description": "City name, e.g. Seoul"
+        },
+        "unit": {
+         "type": "string",
+         "enum": [
+          "C",
+          "F"
+         ]
+        }
+       },
+       "required": [
+        "city"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "start",
+   "mark": "①",
+   "data": {
+    "message": {
+     "role": "user",
+     "content": "What is the weather in Seoul right now?"
+    }
+   }
+  },
+  {
+   "step": "request",
+   "mark": "②",
+   "data": {
+    "turn": 0,
+    "n_messages": 1,
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "step": "response",
+   "mark": "③",
+   "data": {
+    "stop_reason": "tool_use",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "id": "toolu_01XJjYk4LKygjFHkSrR5sfre",
+       "caller": {
+        "type": "direct"
+       },
+       "input": {
+        "city": "Seoul"
+       },
+       "name": "get_weather",
+       "type": "tool_use"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "tool_run",
+   "mark": "⑤",
+   "data": {
+    "id": "toolu_01XJjYk4LKygjFHkSrR5sfre",
+    "name": "get_weather",
+    "input": {
+     "city": "Seoul"
+    }
+   }
+  },
+  {
+   "step": "tool_output",
+   "mark": "⑤",
+   "data": {
+    "id": "toolu_01XJjYk4LKygjFHkSrR5sfre",
+    "name": "get_weather",
+    "output": "Seoul: 12 °C, clear",
+    "is_error": false
+   }
+  },
+  {
+   "step": "append",
+   "mark": "⑥",
+   "data": {
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01XJjYk4LKygjFHkSrR5sfre",
+       "content": "Seoul: 12 °C, clear",
+       "is_error": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "request",
+   "mark": "②",
+   "data": {
+    "turn": 1,
+    "n_messages": 3,
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "step": "response",
+   "mark": "③",
+   "data": {
+    "stop_reason": "end_turn",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "text": "It's 12 °C and clear in Seoul right now.",
+       "type": "text"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "done",
+   "mark": "④",
+   "data": {
+    "answer": "It's 12 °C and clear in Seoul right now.",
+    "turns": 2
+   }
+  }
+ ],
+ "sent_emails": []
+}
