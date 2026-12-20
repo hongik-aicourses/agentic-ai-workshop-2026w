@@ -60,6 +60,7 @@ Nothing to install; they run in the browser. 설치 없이 브라우저에서 �
 | [Self-attention on a sentence](demos/mlf/week11-self-attention/) | self-attention on "the cat sat on the mat", two heads, with and without the mask (Day 1) |
 | [Sampling](demos/mlf/week13-sampling/) | the decode loop of a character model, temperature, top-k and top-p (Day 1) |
 | [The tool-use loop](demos/tool-loop/) | recorded runs of the loop: the model, the program, the tools and every message (Day 3) |
+| [Instruction tuning](demos/mlf/instruction-tuning/) | how a base model becomes a chat model: instruction–response pairs and the loss on the response only (Day 3) |
 | [The KV cache](demos/mlf/week13-kvcache/) | what the decode loop keeps from earlier tokens (Day 4) |
 
 The ML Foundations demonstrations are licensed CC BY-NC-SA 4.0 ([licence](demos/mlf/LICENSE)).
