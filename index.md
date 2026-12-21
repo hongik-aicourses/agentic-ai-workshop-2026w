@@ -42,12 +42,14 @@ With `"claude"`, add your key in Colab's **Secrets** panel (the key icon on the 
 
 In the order of the code walkthrough. 실습 순서대로입니다.
 
-| # | Notebook | Runs on | |
-|---|---|---|---|
-| 1 | [Attention by hand](notebooks/day1/01_attention_by_hand.ipynb) | numpy only | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/01_attention_by_hand.ipynb) |
-| 2 | [The next token](notebooks/day1/02_next_token.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/02_next_token.ipynb) |
-| 3 | [Attention in a model](notebooks/day1/03_attention_in_a_model.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/03_attention_in_a_model.ipynb) |
-| 4 | [From a chat to an agent](notebooks/day1/04_chat_to_agent.ipynb) | MODEL switch: local Qwen2.5-3B or Claude | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/04_chat_to_agent.ipynb) |
+| # | Notebook | Runs on | Run it | Recorded, step by step |
+|---|---|---|---|---|
+| 1 | [Attention by hand](notebooks/day1/01_attention_by_hand.ipynb) | numpy only | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/01_attention_by_hand.ipynb) | [Step through](demos/day1/?demo=attention_by_hand) |
+| 2 | [The next token](notebooks/day1/02_next_token.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/02_next_token.ipynb) | [Step through](demos/day1/?demo=next_token) |
+| 3 | [Attention in a model](notebooks/day1/03_attention_in_a_model.ipynb) | Qwen2.5-0.5B on the GPU | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/03_attention_in_a_model.ipynb) | [Step through](demos/day1/?demo=attention_in_a_model) |
+| 4 | [From a chat to an agent](notebooks/day1/04_chat_to_agent.ipynb) | MODEL switch: local Qwen2.5-3B or Claude | [Open in Colab](https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day1/04_chat_to_agent.ipynb) | [Step through](demos/day1/?demo=chat_to_agent) |
+
+*Step through* shows the same code with the output recorded for each step, in the browser, with nothing to install (space bar = next step). 녹화된 출력으로 한 단계씩 넘겨 볼 수 있습니다. To change the code or run it yourself, open it in Colab.
 
 ## Demos in the browser
 
