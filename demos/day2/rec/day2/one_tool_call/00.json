@@ -1,0 +1,1 @@
+{"step": "the_tool", "recorded_at": "2026-12-21 18:32", "secs": 0.0, "items": [{"kind": "table", "rows": [["get_weather('Seoul')", "Seoul: 12 °C, clear"], ["get_weather('Busan')", "Busan: 16 °C, cloudy"]], "cols": ["call", "result"], "title": ""}]}

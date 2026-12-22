@@ -1,0 +1,1 @@
+{"step": "crashes", "recorded_at": "2026-12-17 09:09", "secs": 1.28, "items": [{"kind": "code", "text": "Traceback (most recent call last):\n  ...\nValueError: unknown city 'Seogwipo'. Known cities: Seoul, Busan, Daegu, Incheon, Jeju.", "lang": "text"}, {"kind": "note", "text": "The program stopped. The model never saw the error, so it could not correct the call."}]}

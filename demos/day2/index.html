@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI Workshop</title>
+<style>
+:root {
+  --bg: #f5f6f8; --panel: #ffffff; --ink: #1b1f24; --muted: #5b6470; --line: #d8dde3;
+  --accent: #b3122e; --accent-soft: #fbe7ea; --blue: #1f5fa8; --blue-soft: #e6eef8;
+  --green: #1d7a4c; --green-soft: #e3f3ea; --amber: #9a6200; --amber-soft: #fbf1dc;
+  --code-bg: #f3f4f6; --hl: #fff1b8;
+  --mono: "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "D2Coding", "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+  --sans: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs)/1.45 var(--sans);
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+header { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 14px;
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+h1 { font-size: 18px; margin: 0 6px 0 0; white-space: nowrap; }
+button, select { font: inherit; font-size: 14px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.spacer { flex: 1; }
+.demos { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+.demos button { font-size: 14px; }
+.demos a.link { font-size: 14px; padding: 5px 10px; border: 1px dashed var(--blue); border-radius: 6px; color: var(--blue); text-decoration: none; align-self: center; }
+.demos a.link:hover { background: var(--blue-soft); }
+.demos .dayname { color: var(--muted); font-size: 14px; align-self: center; margin-right: 4px; }
+.intro { padding: 6px 14px 0; display: flex; gap: 14px; align-items: baseline; }
+.intro .t { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.intro .i { color: var(--muted); font-size: 15px; }
+main { display: grid; grid-template-columns: 210px minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; padding: 10px 14px 12px; flex: 1; min-height: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.panel h2 { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0;
+  padding: 7px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+.panel .body { padding: 10px 12px; overflow: auto; flex: 1; min-height: 0; }
+/* step list */
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+ol.steps li { counter-increment: s; padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; font-size: 14.5px; }
+ol.steps li::before { content: counter(s); flex: 0 0 22px; height: 22px; border-radius: 50%; border: 1.5px solid #aab2bb;
+  font-size: 12px; display: grid; place-items: center; color: var(--muted); }
+ol.steps li.done::before { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+ol.steps li.cur { background: var(--accent-soft); }
+ol.steps li.cur::before { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+ol.steps li.err::before { background: var(--accent); color: #fff; border-color: var(--accent); }
+ol.steps li .live { font-size: 11px; color: var(--blue); }
+/* step view */
+.stitle { font-size: 21px; font-weight: 700; margin: 0 0 4px; }
+.explain { font-size: 16.5px; margin: 0 0 4px; }
+.ko { font-size: 16px; color: var(--muted); margin: 0 0 8px; }
+.params { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 8px; padding: 8px 10px; background: var(--blue-soft); border-radius: 6px; }
+.params[hidden] { display: none; }
+.params label { font: 14px var(--mono); display: flex; gap: 6px; align-items: center; }
+.params input[type=text], .params input[type=number] { font: 14px var(--mono); width: 9em; padding: 3px 6px; border: 1px solid #bcd0ea; border-radius: 4px; }
+.params input.wide { width: 30em; max-width: 100%; }
+.params select { font: 14px var(--mono); padding: 2px 4px; border: 1px solid #bcd0ea; border-radius: 4px; background: #fff; }
+.params input:disabled { color: #555; background: #f3f5f8; }
+.params .pnote { font-size: 13px; color: #555; align-self: center; }
+pre.code { margin: 0; font: 14px/1.5 var(--mono); background: var(--code-bg); border-radius: 6px; padding: 8px 0; overflow: auto; }
+.ln { display: block; padding: 0 10px 0 3.6em; text-indent: -3.6em; white-space: pre-wrap; word-break: break-word; }
+.ln .n { display: inline-block; width: 2.4em; color: #a0a7b0; text-align: right; margin-right: 1.2em; text-indent: 0; user-select: none; }
+.ln .c { color: #6b7480; font-style: italic; }
+.ln .k { color: var(--blue); font-weight: 600; }
+.ln .s { color: #8a3b12; }
+/* outputs */
+.out > * + * { margin-top: 10px; }
+.out .text { font-size: 16.5px; white-space: pre-wrap; }
+.out .note { font-size: 17px; font-weight: 650; padding: 8px 12px; background: var(--green-soft); border-left: 4px solid var(--green); border-radius: 4px; }
+.out pre { margin: 0; font: 13.5px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--code-bg); padding: 8px 10px; border-radius: 6px; }
+.out pre.stdout { background: #1e232a; color: #e6e9ee; }
+.out .cap { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .03em; margin-bottom: 4px; }
+.out table { border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.out th, .out td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top; }
+.out th { background: var(--code-bg); font-weight: 650; }
+.bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 3px 8px; align-items: center; font-size: 14.5px; }
+.bars .l { font-family: var(--mono); white-space: pre; text-align: right; }
+.bars .b { height: 16px; background: var(--blue); border-radius: 2px; min-width: 1px; }
+.bars .b.hi { background: var(--accent); }
+.bars .v { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13.5px; }
+table.mat td { text-align: center; min-width: 3.4em; font-size: 13.5px; }
+table.mat th { font-family: var(--mono); font-size: 13px; }
+.toks { display: flex; flex-wrap: wrap; gap: 3px; }
+.tok { font: 14.5px var(--mono); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--line); white-space: pre; }
+.tok sub { font-size: 10.5px; color: var(--muted); margin-left: 3px; }
+.msgs { display: flex; flex-direction: column; gap: 7px; }
+.msg { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.msg .who { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
+.msg.user { background: var(--blue-soft); border-color: #bcd0ea; } .msg.user .who { color: var(--blue); }
+.msg.assistant { background: var(--green-soft); border-color: #b9dcc8; } .msg.assistant .who { color: var(--green); }
+.msg.tool, .msg.result { background: var(--amber-soft); border-color: #ecd6a6; } .msg.tool .who, .msg.result .who { color: var(--amber); }
+.msg.system { background: #fff; border-style: dashed; } .msg.system .who { color: var(--muted); }
+.msg .body2 { white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+.msg pre { margin: 4px 0 0; }
+.out img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.err { color: var(--accent); font-weight: 650; white-space: pre-wrap; }
+.status { padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--line); color: var(--muted); min-height: 32px; }
+.hint { color: var(--muted); font-size: 13px; }
+kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #fff; }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -1px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+body.big { --fs: 19px; }
+body.big pre.code, body.big .out pre { font-size: 16.5px; }
+body.big .explain, body.big .out .text { font-size: 19.5px; }
+body.big .stitle { font-size: 25px; }
+@media (max-width: 1100px) { body { height: auto; overflow: auto; } main { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+h1 a, h1 a:visited { color: inherit; text-decoration: none; }
+h1 a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a id="home" href="/" title="The workshop's home page">에이전트 AI 워크숍</a></h1>
+  <div class="seg" id="days" role="group" aria-label="Day"></div>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Source">
+    <button id="mLive" class="on" title="Run the code">Live</button><button id="mRec" title="Replay the saved outputs">Recorded</button>
+  </div>
+  <button id="back" title="Previous step (←)">◂ Back</button>
+  <button class="primary" id="run" title="Run this step (Enter)">Run ▶</button>
+  <button id="next" title="Next step (space or →)">Next ▸</button>
+  <button id="all" title="Run every step">Run all</button>
+  <button id="reset" title="Clear the demo's state">Reset</button>
+  <button id="save" title="Save live runs with default parameters as the recordings">Save ○</button>
+  <button id="big" title="Larger text for the projector">A+</button>
+</header>
+<div class="demos" id="demos"></div>
+<div class="intro"><span class="t" id="dtitle"></span><span class="i" id="dintro"></span></div>
+<main>
+  <section class="panel"><h2>Steps</h2><div class="body"><ol class="steps" id="steps"></ol></div>
+    <div class="status hint"><kbd>space</kbd> next · <kbd>←</kbd> back · <kbd>enter</kbd> run</div></section>
+  <section class="panel"><h2><span>Code</span><span id="stepno"></span></h2>
+    <div class="body">
+      <p class="stitle" id="stitle"></p>
+      <p class="explain" id="explain"></p>
+      <p class="ko" id="sko"></p>
+      <div class="params" id="params" hidden></div>
+      <pre class="code" id="code"></pre>
+    </div></section>
+  <section class="panel"><h2><span>Output</span><span id="secs"></span></h2>
+    <div class="body out" id="out"></div>
+    <div class="status" id="status"></div></section>
+</main>
+<script>window.WORKSHOP_STATIC = 1;</script>
+<script>
+const $ = id => document.getElementById(id);
+let DATA = null, day = 1, demo = null, cur = 0, mode = "live", running = false, save = false;
+const OUT = {};   // demo id -> {i: {items, secs, err, note}}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function hlPython(line) {
+  // light highlighting: comments, strings, keywords
+  let code = line, comment = "";
+  let inS = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inS) { if (ch === "\\") { i++; continue; } if (ch === inS) inS = null; continue; }
+    if (ch === "'" || ch === '"') { inS = ch; continue; }
+    if (ch === "#") { code = line.slice(0, i); comment = line.slice(i); break; }
+  }
+  let h = esc(code)
+    .replace(/(&quot;.*?&quot;|'[^']*')/g, '<span class="s">$1</span>')
+    .replace(/\b(def|return|for|in|if|else|elif|while|import|from|as|with|not|and|or|None|True|False|lambda|try|except|break|continue|yield|class)\b(?![^<]*<\/span>)/g, '<span class="k">$1</span>');
+  return h + (comment ? `<span class="c">${esc(comment)}</span>` : "");
+}
+
+// STATIC: the published copy (workshop/make_static.py) has no server; it replays the recordings only
+const STATIC = !!window.WORKSHOP_STATIC;
+const PV = {};          // the values chosen for each step: PV[demo id][step index] = {param: value}
+const stepVals = () => ({...(demo.steps[cur].params || {}), ...((PV[demo.id] || {})[cur] || {})});
+
+async function load() {
+  DATA = await (await fetch(STATIC ? "data/demos.json" : "/api/demos")).json();
+  if (STATIC) {
+    $("home").href = "../../";                    // demos/dayN/ -> the site's home page
+    setMode("replay");
+    ["mLive", "save"].forEach(id => $(id).style.display = "none");
+    $("run").title = "Show the recorded output of this step";
+  }
+  const p = new URLSearchParams(location.search);
+  day = DATA.days.length > 1 ? +(p.get("day") || DATA.days[0].day) : DATA.days[0].day;
+  renderDays();
+  const d = dayData();
+  const want = p.get("demo");
+  pickDemo((want && d.demos.find(x => x.id.endsWith(want))) || d.demos[0]);
+  if (p.get("mode") === "replay" || STATIC) setMode("replay");
+  if (p.get("big")) document.body.classList.add("big");
+}
+const dayData = () => DATA.days.find(d => d.day === day);
+
+function renderDays() {
+  $("days").style.display = DATA.days.length > 1 ? "" : "none";     // a page of one day has no day tabs
+  $("days").innerHTML = DATA.days.map(d => `<button data-d="${d.day}" class="${d.day === day ? "on" : ""}" title="${esc(d.en)}">${d.day}일차</button>`).join("");
+  $("days").querySelectorAll("button").forEach(b => b.onclick = () => { day = +b.dataset.d; renderDays(); pickDemo(dayData().demos[0]); });
+  const d = dayData();
+  $("demos").innerHTML = `<span class="dayname">${esc(d.ko)} · ${esc(d.en)}</span>` +
+    d.demos.map((x, i) => `<button data-i="${i}" class="${demo && x.id === demo.id ? "on" : ""}">${i + 1}. ${esc(x.title)}</button>`).join("") +
+    (d.links || []).map(l => `<a class="link" href="${esc(l.href.replace("{proto}", location.protocol).replace("{host}", location.hostname))}" target="_blank" rel="noopener" title="${esc(l.note || "")}">${esc(l.title)} ↗</a>`).join("");
+  $("demos").querySelectorAll("button").forEach(b => b.onclick = () => pickDemo(d.demos[+b.dataset.i]));
+}
+
+function pickDemo(d) {
+  demo = d || null; cur = 0;
+  if (demo && !OUT[demo.id]) OUT[demo.id] = {};
+  renderDays();
+  $("dtitle").textContent = demo ? demo.title : "(no demos yet)";
+  $("dintro").textContent = demo ? (demo.intro + (demo.ko ? "  " + demo.ko : "")) : "";
+  history.replaceState(null, "", `?day=${day}` + (demo ? `&demo=${demo.id.split("/")[1]}` : ""));
+  show();
+}
+
+function renderSteps() {
+  const o = OUT[demo.id];
+  $("steps").innerHTML = demo.steps.map((s, i) => {
+    const cls = [i === cur ? "cur" : "", o[i] && !o[i].err ? "done" : "", o[i] && o[i].err ? "err" : ""].join(" ");
+    return `<li class="${cls}" data-i="${i}"><span>${esc(s.title)}${s.live ? ' <span class="live">API</span>' : ""}</span></li>`;
+  }).join("");
+  $("steps").querySelectorAll("li").forEach(li => li.onclick = () => { cur = +li.dataset.i; show(); });
+}
+
+function show() {
+  if (!demo) { $("steps").innerHTML = ""; $("code").innerHTML = ""; $("out").innerHTML = ""; return; }
+  renderSteps();
+  const s = demo.steps[cur];
+  $("stepno").textContent = `step ${cur + 1} / ${demo.steps.length}`;
+  $("stitle").textContent = s.title;
+  $("explain").textContent = s.explain;
+  $("sko").textContent = s.ko || "";
+  const vals = stepVals(), vars = s.variants || {};
+  const ps = Object.entries(s.params || {}).map(([k, d]) => [k, vals[k], d]);
+  $("params").hidden = !ps.length;
+  const fixed = STATIC && ps.some(([k]) => !vars[k]);
+  $("params").innerHTML = ps.map(([k, v, d]) => {
+    if (STATIC && vars[k])                         // the values recorded in advance
+      return `<label>${esc(k)} = <select data-k="${k}">${vars[k].map(([x, key], j) =>
+        `<option value="${j}" ${x === v ? "selected" : ""}>${esc(key.slice(k.length + 1))}${x === d ? " (default)" : ""}</option>`).join("")}</select></label>`;
+    const dis = STATIC ? ` disabled title="Recorded with this value; to change it, run the notebook in Colab"` : "";
+    return typeof d === "boolean"
+      ? `<label><input type="checkbox" data-k="${k}" ${v ? "checked" : ""}${dis}> ${esc(k)}</label>`
+      : `<label>${esc(k)} = <input type="${typeof d === "number" ? "number" : "text"}" step="any" data-k="${k}" value="${esc(v)}" class="${typeof d === "string" && String(v).length > 14 ? "wide" : ""}"${dis}></label>`;
+  }).join("") + (fixed ? `<span class="pnote">${Object.keys(vars).length ? "Other values and other settings" : "Other values"}: run the notebook in Colab.</span>` : "");
+  $("params").querySelectorAll("input,select").forEach(el => el.onchange = () => {
+    const o = PV[demo.id] = PV[demo.id] || {};
+    if (STATIC && el.tagName === "SELECT") {         // one recorded value at a time: the others back to their defaults
+      const k = el.dataset.k, x = vars[k][+el.value][0];
+      o[cur] = x === s.params[k] ? {} : {[k]: x};
+      show(); run(cur, {params: params()});
+      return;
+    }
+    o[cur] = params();
+  });
+  $("code").innerHTML = s.source.split("\n").map((l, i) => `<span class="ln"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
+  renderOut();
+  updButtons();
+}
+
+function renderOut() {
+  const o = OUT[demo.id][cur];
+  $("secs").textContent = o && o.secs != null ? `${o.secs}s` : "";
+  $("status").innerHTML = o ? (o.err ? "" : (o.note || "done")) : (running ? "" : "Press Run ▶ (or space) to run this step.");
+  if (!o) { $("out").innerHTML = ""; return; }
+  $("out").innerHTML = o.items.map(renderItem).join("") + (o.err ? `<div class="err">${esc(o.err)}${o.trace ? `\n<pre>${esc(o.trace)}</pre>` : ""}</div>` : "");
+}
+
+function shade(v, lo, hi) {
+  const t = hi > lo ? (v - lo) / (hi - lo) : 0;
+  return `rgba(31,95,168,${(0.08 + 0.72 * t).toFixed(3)})`;
+}
+const fmt = (f, v) => { const m = /\{:\.(\d)([fe%])\}/.exec(f || "{:.3f}"); if (!m) return String(v);
+  return m[2] === "%" ? (100 * v).toFixed(+m[1]) + "%" : m[2] === "e" ? v.toExponential(+m[1]) : v.toFixed(+m[1]); };
+
+function renderItem(it) {
+  const cap = it.title ? `<div class="cap">${esc(it.title)}</div>` : "";
+  switch (it.kind) {
+    case "text": return `<div class="text">${esc(it.text)}</div>`;
+    case "note": return `<div class="note">${esc(it.text)}</div>`;
+    case "code": return `<pre class="${it.lang === "stdout" ? "stdout" : ""}">${esc(it.text)}</pre>`;
+    case "json": return `<div>${cap}<pre>${esc(it.text)}</pre></div>`;
+    case "table": return `<div>${cap}<table>${it.cols.length ? "<tr>" + it.cols.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>" : ""}${it.rows.map(r => "<tr>" + r.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>").join("")}</table></div>`;
+    case "bars": {
+      const mx = Math.max(...it.values.map(Math.abs), 1e-12);
+      return `<div>${cap}<div class="bars">${it.labels.map((l, i) => `<span class="l">${esc(l)}</span><span><span class="b ${it.highlight === i ? "hi" : ""}" style="display:block;width:${(100 * Math.abs(it.values[i]) / mx).toFixed(1)}%"></span></span><span class="v">${fmt(it.fmt, it.values[i])}</span>`).join("")}</div></div>`;
+    }
+    case "matrix": {
+      const flat = it.values.flat(), lo = Math.min(...flat), hi = Math.max(...flat);
+      return `<div>${cap}<table class="mat">${it.cols.length ? "<tr><th></th>" + it.cols.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>" : ""}${it.values.map((r, i) => `<tr>${it.rows.length ? `<th>${esc(it.rows[i])}</th>` : ""}${r.map(v => `<td style="background:${shade(v, lo, hi)}">${fmt(it.fmt, v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    }
+    case "tokens": {
+      const vs = it.values || [], lo = Math.min(...vs, 0), hi = Math.max(...vs, 1e-9);
+      return `<div>${cap}<div class="toks">${it.tokens.map((t, i) => `<span class="tok" style="${vs.length ? `background:${shade(vs[i], lo, hi)}` : ""}">${esc(t)}${vs.length ? `<sub>${fmt(it.fmt, vs[i])}</sub>` : ""}</span>`).join("")}</div></div>`;
+    }
+    case "messages": return `<div>${cap}<div class="msgs">${it.messages.map(renderMsg).join("")}</div></div>`;
+    case "figure": return `<div>${cap}<img alt="${esc(it.title || "figure")}" src="data:image/png;base64,${it.png}"></div>`;
+    default: return `<pre>${esc(JSON.stringify(it))}</pre>`;
+  }
+}
+
+function renderMsg(m) {
+  const role = m.role || "system";
+  const parts = typeof m.content === "string" ? [{type: "text", text: m.content}] : (m.content || []);
+  const isResult = parts.length && parts.every(p => p.type === "tool_result");
+  const who = isResult ? "tool result" : (m.name ? `${role} · ${m.name}` : role);
+  const body = parts.map(p => {
+    if (p.type === "text") return `<div class="body2">${esc(p.text)}</div>`;
+    if (p.type === "tool_use") return `<pre>call ${esc(p.name)}(${esc(JSON.stringify(p.input))})</pre>`;
+    if (p.type === "tool_result") return `<pre>${esc(typeof p.content === "string" ? p.content : JSON.stringify(p.content))}${p.is_error ? "  [error]" : ""}</pre>`;
+    if (p.type === "thinking") return `<div class="hint">(thinking)</div>`;
+    return `<pre>${esc(JSON.stringify(p))}</pre>`;
+  }).join("");
+  return `<div class="msg ${isResult ? "result" : esc(role)}"><div class="who">${esc(who)}</div>${body}</div>`;
+}
+
+function params() {
+  const o = {}, vars = (demo.steps[cur].variants || {});
+  $("params").querySelectorAll("input,select").forEach(i => o[i.dataset.k] =
+    i.tagName === "SELECT" ? vars[i.dataset.k][+i.value][0] : i.type === "checkbox" ? i.checked : i.value);
+  return o;
+}
+
+function updButtons() {
+  $("back").disabled = running || cur === 0;
+  $("next").disabled = running || !demo || cur >= demo.steps.length - 1 && !!OUT[demo.id][cur];
+  $("run").disabled = $("all").disabled = $("reset").disabled = running || !demo;
+}
+
+async function runStatic(target, from) {
+  // the published copy: the recorded output of each step, read from rec/<day>/<demo>/NN.json, or for a
+  // value recorded in advance (workshop/variants.py) from rec/<day>/<demo>/variants/NN__<param>=<value>.json
+  running = true; updButtons();
+  const o = OUT[demo.id], did = demo.id;
+  for (let i = from; i <= target; i++) {
+    const st = demo.steps[i], chosen = (PV[did] || {})[i] || {};
+    const k = Object.keys(chosen).find(k => (st.variants || {})[k] && chosen[k] !== st.params[k]);
+    const v = k && st.variants[k].find(([x]) => x === chosen[k]);
+    const nn = String(i).padStart(2, "0");
+    try {
+      const r = await fetch(v ? `rec/${did}/variants/${nn}__${encodeURIComponent(v[1])}.json` : `rec/${did}/${nn}.json`);
+      if (!r.ok) throw new Error("no recording");
+      const rec = await r.json();
+      o[i] = {items: rec.items || [], secs: rec.secs,
+              note: `recorded ${rec.recorded_at || ""}` + (v ? ` with ${v[1].replace("=", " = ")}` : "")};
+    } catch (e) { o[i] = {items: [], err: "No recording for this step."}; break; }
+    if (demo.id === did && i !== cur) cur = i;
+  }
+  running = false; if (demo.id === did) show(); updButtons();
+}
+
+function run(target, opts = {}) {
+  if (running || !demo) return Promise.resolve();
+  if (STATIC) return runStatic(target, opts.from ?? target);
+  running = true; updButtons();
+  const o = OUT[demo.id];
+  const from = mode === "replay" ? (opts.from ?? target) : 0;
+  const url = `/api/run?demo=${encodeURIComponent(demo.id)}&step=${target}&mode=${mode}&from=${from}&save=${save ? 1 : 0}` +
+              `&params=${encodeURIComponent(JSON.stringify(opts.params || {}))}`;
+  $("status").innerHTML = `<span class="spin"></span> running…`;
+  const did = demo.id;
+  return new Promise(resolve => {
+    const es = new EventSource(url);
+    es.onmessage = e => {
+      const ev = JSON.parse(e.data);
+      if (ev.type === "step_start") { o[ev.index] = {items: [], secs: null}; if (ev.index !== cur && demo.id === did) { cur = ev.index; show(); } }
+      else if (ev.type === "item") { o[ev.index].items.push(ev.item); if (ev.index === cur && demo.id === did) renderOut(); }
+      else if (ev.type === "step_end") { Object.assign(o[ev.index], {secs: ev.secs, note: ev.note}); if (demo.id === did) { renderSteps(); if (ev.index === cur) renderOut(); } }
+      else if (ev.type === "error") { const i = ev.index >= 0 ? ev.index : cur; o[i] = o[i] || {items: []}; o[i].err = ev.error; o[i].trace = ev.trace; }
+      else if (ev.type === "end") { es.close(); finish(); }
+    };
+    es.onerror = () => { es.close(); if (o[cur] === undefined) o[cur] = {items: [], err: "connection lost"}; finish(); };
+    function finish() { running = false; if (demo.id === did) show(); updButtons(); resolve(); }
+  });
+}
+
+function setMode(m) { mode = m; $("mLive").classList.toggle("on", m === "live"); $("mRec").classList.toggle("on", m === "replay"); }
+$("mLive").onclick = () => setMode("live");
+$("mRec").onclick = () => setMode("replay");
+$("run").onclick = () => run(cur, {params: params()});
+$("next").onclick = () => {
+  if (!OUT[demo.id][cur]) return run(cur, {params: params()});
+  if (cur < demo.steps.length - 1) { cur++; show(); if (!OUT[demo.id][cur]) run(cur, {params: params()}); }
+};
+$("back").onclick = () => { if (cur > 0) { cur--; show(); } };
+$("all").onclick = () => run(demo.steps.length - 1, {from: 0});
+$("reset").onclick = async () => { if (!STATIC) await fetch(`/api/reset?demo=${encodeURIComponent(demo.id)}`); OUT[demo.id] = {}; cur = 0; show(); };
+$("save").onclick = () => { save = !save; $("save").classList.toggle("on", save); $("save").textContent = save ? "Save ●" : "Save ○"; };
+$("big").onclick = () => document.body.classList.toggle("big");
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") { if (e.key === "Enter") $("run").click(); return; }
+  if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); $("next").click(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); $("back").click(); }
+  else if (e.key === "Enter") { e.preventDefault(); $("run").click(); }
+});
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tool-Use Loop</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5b6470; --line: #d8dde3;
+  --accent: #b3122e; --accent-soft: #fbe7ea; --blue: #1f5fa8; --blue-soft: #e6eef8;
+  --green: #1d7a4c; --green-soft: #e3f3ea; --amber: #9a6200; --amber-soft: #fbf1dc;
+  --code-bg: #f3f4f6; --hl: #fff1b8;
+  --mono: "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", "Noto Sans Mono", "Liberation Mono", monospace;
+  --sans: "Inter", "Segoe UI", "Noto Sans KR", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans);
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden; }   /* the page fits the window; panels scroll */
+header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 16px;
+  background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+h1 { font-size: 19px; margin: 0 4px 0 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; font-size: 15px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; }
+.seg button:first-child { border-radius: 6px 0 0 6px; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.qbar { display: flex; gap: 10px; align-items: center; padding: 10px 16px 0; }
+.qbar input { flex: 1; font: inherit; font-size: 18px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.point { padding: 6px 16px 0; color: var(--muted); font-size: 15px; display: flex; gap: 16px; justify-content: space-between; align-items: baseline; }
+main { display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; grid-template-rows: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 12px; padding: 12px 16px 16px; flex: 1; min-height: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.panel h2 { font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0;
+  padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+.panel .body { padding: 10px 12px; overflow: auto; flex: 1; min-height: 0; }
+#diagram { height: 100%; width: 100%; display: block; }
+#status { padding: 8px 12px; font-size: 15px; border-top: 1px solid var(--line); min-height: 38px; }
+/* diagram */
+svg text { font-family: var(--sans); }
+.node rect { fill: #fff; stroke: #9aa3ad; stroke-width: 1.5; rx: 8; }
+.node.active rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.node .t { font-size: 17px; font-weight: 650; fill: var(--ink); }
+.node .s { font-size: 12px; fill: var(--muted); }
+.arr path { fill: none; stroke: #aab2bb; stroke-width: 2; }
+.arr text { font-size: 13px; fill: var(--muted); }
+.arr.active path { stroke: var(--accent); stroke-width: 4; }
+.arr.active text { fill: var(--accent); font-weight: 700; }
+/* code */
+pre.code { margin: 0; font: 14px/1.4 var(--mono); }
+.ln { display: block; padding: 0 8px 0 0; border-radius: 3px; white-space: pre; }
+.ln .n { display: inline-block; width: 2.2em; color: #a0a7b0; text-align: right; margin-right: 10px; user-select: none; }
+.ln.hl { background: var(--hl); }
+.ln .c { color: #6b7480; }
+.ln .k { color: var(--blue); font-weight: 600; }
+/* messages */
+.msgs { display: flex; flex-direction: column; gap: 8px; }
+.msg { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.msg .who { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+.msg.user { background: var(--blue-soft); border-color: #bcd0ea; } .msg.user .who { color: var(--blue); }
+.msg.assistant { background: var(--green-soft); border-color: #b9dcc8; } .msg.assistant .who { color: var(--green); }
+.msg.result { background: var(--amber-soft); border-color: #ecd6a6; } .msg.result .who { color: var(--amber); }
+.msg.program { background: #fff; border-style: dashed; color: var(--muted); }
+.msg.program .who { color: var(--muted); }
+.msg.fresh { box-shadow: 0 0 0 3px var(--accent); }
+.msg pre { margin: 4px 0 0; font: 13.5px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.msg .txt { font-size: 17px; }
+.err { color: var(--accent); font-weight: 600; }
+.answer { font-size: 19px; padding: 10px 12px; background: var(--green-soft); border-radius: 8px; margin-top: 8px; }
+.rpc { font: 13px/1.4 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 0 0 6px; padding: 6px 8px; border-radius: 6px; background: var(--code-bg); }
+.rpc.out { border-left: 4px solid var(--blue); } .rpc.in { border-left: 4px solid var(--green); }
+.rpc.fresh { box-shadow: 0 0 0 2px var(--accent); }
+.rpc .why { font-family: var(--sans); font-size: 15px; white-space: normal; color: var(--ink); }
+.rpc b { font-family: var(--sans); font-size: 13px; letter-spacing: .03em; color: var(--muted); }
+.hint { color: var(--muted); font-size: 13px; }
+kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #fff; }
+@media (max-width: 900px) { body { height: auto; overflow: auto; } main { grid-template-columns: 1fr; grid-template-rows: none; } #diagram { height: auto; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The tool-use loop</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="seg" role="group" aria-label="Source">
+    <button id="mLive" class="on">Live</button><button id="mRec">Recorded</button>
+  </div>
+  <div class="seg" role="group" aria-label="Pace">
+    <button id="pStep" class="on" title="Advance with the space bar">Step</button><button id="pAuto">Auto</button>
+  </div>
+  <button class="primary" id="run">Run</button>
+  <button id="back" title="Previous step (left arrow)">◂ Back</button><button id="next" title="Next step (space bar or right arrow)">Next ▸</button>
+</header>
+<div class="qbar"><label for="q" class="hint">Question</label><input id="q" spellcheck="false"></div>
+<div class="point"><span id="point"></span><span class="meta" id="meta"></span></div>
+<main>
+  <section class="panel">
+    <h2><span>The loop</span><span id="turn"></span></h2>
+    <div class="body">
+      <svg id="diagram" viewBox="0 0 520 330" role="img" aria-label="Loop diagram">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+        <g class="arr" id="a2"><path d="M80,128 C80,60 120,50 196,50" marker-end="url(#ah)"/><text x="58" y="72">② request</text></g>
+        <g class="arr" id="a3"><path d="M265,82 L265,246" marker-end="url(#ah)"/><text x="272" y="150">③ reply:</text><text x="272" y="166">tool calls</text></g>
+        <g class="arr" id="a4"><path d="M332,50 L386,50" marker-end="url(#ah)"/><text x="330" y="40">④ no call</text></g>
+        <g class="arr" id="a5"><path d="M332,272 L386,272" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="336" y="262">⑤ run</text></g>
+        <g class="arr" id="a6"><path d="M198,290 C120,295 80,270 80,206" marker-end="url(#ah)"/><text x="66" y="250">⑥ results</text></g>
+        <g class="node" id="nMessages"><rect x="20" y="130" width="122" height="74"/><text class="t" x="81" y="160" text-anchor="middle">Messages</text><text class="s" x="81" y="180" text-anchor="middle">① the transcript</text><text class="s" x="81" y="196" text-anchor="middle" id="nmsg">0 messages</text></g>
+        <g class="node" id="nModel"><rect x="198" y="18" width="134" height="64"/><text class="t" x="265" y="46" text-anchor="middle">Model</text><text class="s" x="265" y="66" text-anchor="middle">writes text or calls</text></g>
+        <g class="node" id="nAnswer"><rect x="388" y="18" width="114" height="64"/><text class="t" x="445" y="46" text-anchor="middle">Answer</text><text class="s" x="445" y="66" text-anchor="middle">to the user</text></g>
+        <g class="node" id="nProgram"><rect x="198" y="248" width="134" height="64"/><text class="t" x="265" y="276" text-anchor="middle">Program</text><text class="s" x="265" y="296" text-anchor="middle">the loop on the right</text></g>
+        <g class="node" id="nTool"><rect x="388" y="248" width="114" height="64"/><text class="t" x="445" y="276" text-anchor="middle" id="toolLabel">Tools</text><text class="s" x="445" y="296" text-anchor="middle" id="toolSub">Python functions</text></g>
+      </svg>
+    </div>
+    <div id="status" aria-live="polite">Choose a scenario and press Run.</div>
+  </section>
+  <section class="panel">
+    <h2><span>The loop in code</span><span class="hint">loop.py · run_loop</span></h2>
+    <div class="body"><pre class="code" id="code"></pre></div>
+  </section>
+  <section class="panel">
+    <h2><span>Messages sent to the model</span><span class="hint"><kbd>Space</kbd>/<kbd>→</kbd> next · <kbd>←</kbd> back</span></h2>
+    <div class="body" id="msgBody"><div class="msgs" id="msgs"></div><div id="answer"></div></div>
+  </section>
+  <section class="panel">
+    <h2><span id="sideTitle">Tools the model sees</span></h2>
+    <div class="body" id="side"></div>
+  </section>
+</main>
+<script>window.DEMO_STATIC = 1;</script>
+<script>
+const $ = (id) => document.getElementById(id);
+// STATIC: the published copy (make_static.py) has no server; it replays the recordings only
+const STATIC = !!window.DEMO_STATIC;
+let S = [], cur = null, mode = "live", pace = "step", queue = [], shown = [], timer = null, es = null, nMsg = 0, codeMarks = {};
+
+const VIEW = {   // what each step lights up
+  start: { node: "nMessages" },
+  request: { arrow: "a2", node: "nModel" },
+  response: { arrow: "a3", node: "nProgram" },
+  done: { arrow: "a4", node: "nAnswer" },
+  tool_run: { arrow: "a5", node: "nTool" },
+  tool_output: { arrow: "a5", node: "nProgram" },
+  append: { arrow: "a6", node: "nMessages" },
+  rpc: { arrow: "a5", node: "nTool" },
+};
+
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function pretty(o) { return esc(JSON.stringify(o, null, 2)); }
+
+async function init() {
+  const r = await (await fetch(STATIC ? "data/scenarios.json" : "/api/scenarios")).json();
+  S = r.scenarios;
+  $("meta").textContent = `model ${r.model} · effort ${r.effort}`;
+  const c = await (await fetch(STATIC ? "data/code.json" : "/api/code")).json();
+  codeMarks = c.marks;
+  $("code").innerHTML = c.lines.map((l, i) => {
+    let h = esc(l).replace(/(#.*)$/, '<span class="c">$1</span>')
+      .replace(/\b(def|for|in|if|return|while|not)\b/g, '<span class="k">$1</span>');
+    return `<span class="ln" id="L${i + 1}"><span class="n">${i + 1}</span>${h}</span>`;
+  }).join("");
+  $("tabs").innerHTML = S.map(s => `<button data-id="${s.id}">${esc(s.title)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.id));
+  const P = new URLSearchParams(location.search);   // e.g. ?scenario=mcp&mode=rec&pace=auto&run=1
+  choose(P.get("scenario") && S.some(s => s.id === P.get("scenario")) ? P.get("scenario") : S[0].id);
+  if (STATIC) { setMode("rec"); $("mLive").style.display = "none"; $("q").readOnly = true; }
+  if (P.get("mode") === "rec") setMode("rec");
+  if (P.get("pace") === "auto") setPace("auto");
+  if (P.get("run")) run();
+  [...(P.get("keys") || "")].forEach((k, i) =>      // for checks: ?keys=nnnb steps forward three, back one
+    setTimeout(() => (k === "b" ? back() : next()), 1500 + 300 * i));
+}
+
+function choose(id) {
+  cur = S.find(s => s.id === id);
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  $("q").value = cur.question;
+  $("point").textContent = cur.point;
+  $("toolLabel").textContent = cur.mcp ? "MCP server" : "Tools";
+  $("toolSub").textContent = cur.mcp ? "tools/list, tools/call" : "Python functions";
+  $("sideTitle").textContent = cur.mcp ? "MCP messages (JSON-RPC)" : "Tools the model sees";
+  reset();
+  $("status").textContent = cur.recorded ? `Recorded run available (${cur.recorded.model}, ${cur.recorded.at}).` : "No recording yet: run it live once.";
+}
+
+function reset() {
+  if (es) { es.close(); es = null; }
+  clearTimeout(timer); queue = []; shown = [];
+  clearPanels();
+  rpcMethod = {};
+}
+
+function clearPanels() {
+  nMsg = 0;
+  $("msgs").innerHTML = ""; $("answer").innerHTML = ""; $("side").innerHTML = ""; $("turn").textContent = "";
+  $("nmsg").textContent = "0 messages";
+  light(null);
+}
+
+function light(step) {
+  document.querySelectorAll(".node,.arr").forEach(e => e.classList.remove("active"));
+  document.querySelectorAll(".ln.hl").forEach(e => e.classList.remove("hl"));
+  if (!step) return;
+  const v = VIEW[step.step] || {};
+  if (v.node) $(v.node).classList.add("active");
+  if (v.arrow) $(v.arrow).classList.add("active");
+  const lines = (codeMarks[step.mark] || []).map(n => $("L" + n)).filter(Boolean);
+  lines.forEach(l => l.classList.add("hl"));
+  if (lines.length) {                        // keep the highlighted lines in view inside the code panel
+    const box = lines[0].closest(".body"), top = lines[0].offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + 60 > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, top - 40);
+  }
+}
+
+function fresh(el) {
+  document.querySelectorAll(".fresh").forEach(e => e.classList.remove("fresh"));
+  el.classList.add("fresh");
+  const box = el.closest(".body");          // scroll inside the panel: the newest entry's first line at the top
+  if (box) requestAnimationFrame(() => {
+    box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 6;
+  });
+}
+
+function card(cls, who, html) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls; d.innerHTML = `<div class="who">${who}</div>${html}`;
+  $("msgs").appendChild(d); fresh(d); return d;
+}
+
+function blocks(content) {
+  if (typeof content === "string") return `<div class="txt">${esc(content)}</div>`;
+  return content.map(b => {
+    if (b.type === "text") return `<div class="txt">${esc(b.text)}</div>`;
+    if (b.type === "thinking") return `<div class="hint">[thinking block: the model's reasoning, not shown]</div>`;
+    if (b.type === "tool_use") return `<pre>${pretty({ type: "tool_use", id: b.id, name: b.name, input: b.input })}</pre>`;
+    if (b.type === "tool_result") return `<pre class="${b.is_error ? "err" : ""}">${pretty(b)}</pre>`;
+    return `<pre>${pretty(b)}</pre>`;
+  }).join("");
+}
+
+function countMsg() { nMsg++; $("nmsg").textContent = `${nMsg} message${nMsg > 1 ? "s" : ""}`; }
+
+function show(ev) {
+  const d = ev.data || {};
+  if (!["info", "end", "tools", "error"].includes(ev.step)) light(ev);   // the last step stays lit
+  switch (ev.step) {
+    case "info": $("status").textContent = d.text; break;
+    case "tools":
+      if (!cur.mcp || !$("side").children.length)
+        $("side").insertAdjacentHTML("afterbegin", `<pre class="rpc">${pretty(d.tools)}</pre>`);
+      $("status").textContent = cur.mcp
+        ? "These descriptions came from the server's tools/list reply. They are sent with every request to the model."
+        : "These descriptions are sent with every request. The model chooses a tool by reading them.";
+      break;
+    case "start": card("user", "user", blocks(d.message.content)); countMsg();
+      $("status").textContent = "① The conversation starts with the user's question."; break;
+    case "request": $("turn").textContent = `request ${d.turn + 1}`;
+      $("status").textContent = `② Request ${d.turn + 1}: the program sends all ${d.n_messages} message${d.n_messages > 1 ? "s" : ""} and the tool descriptions to the model.`; break;
+    case "response": {
+      card("assistant", `assistant · stop_reason: ${d.stop_reason}`, blocks(d.message.content)); countMsg();
+      const calls = d.message.content.filter(b => b.type === "tool_use").length;
+      $("status").textContent = d.stop_reason === "tool_use"
+        ? `③ The model replies with ${calls} tool call${calls > 1 ? "s" : ""}. It does not run them; the reply is kept in the messages.`
+        : "③ The model replies with text and no tool call."; break; }
+    case "tool_run": card("program", "the program runs (not a message)", `<pre>${esc(d.name)}(${esc(JSON.stringify(d.input))})</pre>`);
+      $("status").textContent = cur.mcp
+        ? `⑤ The program hands the call to ${d.name} to the MCP server (see the tools/call message on the right).`
+        : `⑤ The program runs ${d.name}. The model is not involved in this step.`; break;
+    case "tool_output": card("program", "the tool returns", `<pre class="${d.is_error ? "err" : ""}">${esc(d.output)}</pre>`);
+      $("status").textContent = d.is_error ? "⑤ The call failed. The error becomes text for the model, not a crash."
+        : cur.mcp ? "⑤ The server's reply is the tool's output. Next it goes back to the model as a tool_result."
+        : "⑤ The tool returns text."; break;
+    case "append": card("result", "user · tool_result", blocks(d.message.content)); countMsg();
+      $("status").textContent = "⑥ The results go back as a new user message, and the loop sends everything again."; break;
+    case "done": $("answer").innerHTML = `<div class="answer">${esc(d.answer)}</div>`; fresh($("answer").firstChild);
+      $("status").textContent = `④ stop_reason is not tool_use, so the loop ends after ${d.turns} request${d.turns > 1 ? "s" : ""}.`; break;
+    case "rpc": {
+      const p = document.createElement("pre");
+      const why = rpcWhy(d);
+      p.className = "rpc " + (d.dir === "→" ? "out" : "in");
+      p.innerHTML = `<b>${d.dir === "→" ? "host → server" : "server → host"}</b>: <span class="why">${esc(why)}</span>\n${pretty(d.msg)}`;
+      $("side").appendChild(p); fresh(p);
+      $("status").textContent = "MCP: " + why; break; }
+    case "error": $("status").innerHTML = `<span class="err">${esc(d.error)}</span>`; break;
+    case "end": break;
+  }
+}
+
+let rpcMethod = {};            // JSON-RPC id -> the method of the request, to explain its reply
+function rpcWhy(d) {
+  const m = d.msg;
+  if (d.dir === "→") {
+    if (m.id !== undefined) rpcMethod[m.id] = m.method;
+    if (m.method === "initialize")
+      return "The host has started the server as a separate program and talks to it over stdin/stdout. " +
+             "It opens the session: the protocol version and the host's name.";
+    if (m.method === "notifications/initialized")
+      return "The host confirms that the session is ready. This is a notification: it has no id and gets no reply.";
+    if (m.method === "tools/list")
+      return "Before the first request to the model, the host asks the server which tools it offers.";
+    if (m.method === "tools/call")
+      return `The model asked for ${m.params.name}. The program does not run it itself: it sends the call ` +
+             `(tool name and arguments) to the server.`;
+    return `The host sends ${m.method}.`;
+  }
+  const req = rpcMethod[m.id];
+  if (req === "initialize")
+    return "The server answers with its name, the protocol version and what it offers (tools).";
+  if (req === "tools/list")
+    return "The server returns each tool's name, description and input schema. The program passes this list " +
+           "to the model unchanged: it is what the model reads to choose a tool.";
+  if (req === "tools/call") {
+    const t = (m.result?.content || []).map(c => c.text).join(" ");
+    return m.result?.isError ? `The tool failed; the server returns the error as text (isError: true): ${t}`
+                             : `The server ran the function and returns its output as text: ${t}. ` +
+                               "The program puts it into a tool_result for the model.";
+  }
+  return "The server replies.";
+}
+
+function pump() {
+  clearTimeout(timer);
+  if (pace !== "auto" || !queue.length) return;
+  step1();
+  timer = setTimeout(pump, 1300);
+}
+function step1() { const ev = queue.shift(); shown.push(ev); show(ev); }
+function next() { if (queue.length) step1(); }
+function back() {          // undo the last step: redraw everything shown before it
+  if (shown.length <= 1) return;
+  clearTimeout(timer); if (pace === "auto") setPace("step");
+  queue.unshift(shown.pop());
+  clearPanels();
+  shown.forEach(show);
+}
+
+function run() {
+  reset();
+  const u = `/api/run?scenario=${cur.id}&mode=${mode === "live" ? "live" : "replay"}&question=${encodeURIComponent($("q").value)}`;
+  $("status").textContent = mode === "live" ? "Running live…" : "Loading the recorded run…";
+  if (STATIC) {               // the same events the server's replay sends, read from the recording file
+    fetch(`recordings/${cur.id}.json`).then(r => r.json()).then(rec => {
+      [{ step: "info", data: { text: `Recorded run (${rec.model}, ${rec.recorded_at})` } }, ...rec.events,
+       { step: "end", data: {} }].forEach(handle);
+    });
+    return;
+  }
+  es = new EventSource(u);
+  es.onmessage = (m) => handle(JSON.parse(m.data));
+  es.onerror = () => { if (es) { es.close(); es = null; } };
+}
+
+function handle(ev) {
+    if (ev.step === "end" && es) { es.close(); es = null; }
+    // in step mode the first event shows at once, the rest on the space bar
+    if (pace === "step" && ev.step !== "info" && ev.step !== "error") {
+      queue.push(ev);
+      if (queue.length === 1 && !$("msgs").children.length && ev.step === "tools") next();
+    } else if (pace === "auto") { queue.push(ev); if (queue.length === 1) pump(); }
+    else { shown.push(ev); show(ev); }
+}
+
+function setMode(m) { mode = m; $("mLive").classList.toggle("on", m === "live"); $("mRec").classList.toggle("on", m === "rec"); }
+function setPace(p) { pace = p; $("pStep").classList.toggle("on", p === "step"); $("pAuto").classList.toggle("on", p === "auto"); if (p === "auto") pump(); }
+$("mLive").onclick = () => setMode("live"); $("mRec").onclick = () => setMode("rec");
+$("pStep").onclick = () => setPace("step"); $("pAuto").onclick = () => setPace("auto");
+$("run").onclick = run; $("next").onclick = next; $("back").onclick = back;
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Enter") run(); return; }
+  if (e.code === "Space" || e.key === "ArrowRight") { e.preventDefault(); next(); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+});
+init();
+</script>
+</body>
+</html>

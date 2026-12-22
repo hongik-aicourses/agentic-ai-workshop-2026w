@@ -1,0 +1,229 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "low",
+ "question": "What is the temperature in Seoul in degrees Celsius?",
+ "recorded_at": "2026-11-12 13:36",
+ "events": [
+  {
+   "step": "tools",
+   "mark": null,
+   "data": {
+    "tools": [
+     {
+      "name": "get_weather",
+      "description": "Weather tool.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "city": {
+         "type": "string"
+        },
+        "unit": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "city",
+        "unit"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "start",
+   "mark": "①",
+   "data": {
+    "message": {
+     "role": "user",
+     "content": "What is the temperature in Seoul in degrees Celsius?"
+    }
+   }
+  },
+  {
+   "step": "request",
+   "mark": "②",
+   "data": {
+    "turn": 0,
+    "n_messages": 1,
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "step": "response",
+   "mark": "③",
+   "data": {
+    "stop_reason": "tool_use",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "id": "toolu_01YEVX4NUmwhYf5hAZoPopP1",
+       "caller": {
+        "type": "direct"
+       },
+       "input": {
+        "city": "Seoul",
+        "unit": "celsius"
+       },
+       "name": "get_weather",
+       "type": "tool_use"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "tool_run",
+   "mark": "⑤",
+   "data": {
+    "id": "toolu_01YEVX4NUmwhYf5hAZoPopP1",
+    "name": "get_weather",
+    "input": {
+     "city": "Seoul",
+     "unit": "celsius"
+    }
+   }
+  },
+  {
+   "step": "tool_output",
+   "mark": "⑤",
+   "data": {
+    "id": "toolu_01YEVX4NUmwhYf5hAZoPopP1",
+    "name": "get_weather",
+    "output": "Error: unit must be 'C' or 'F', got 'celsius'.",
+    "is_error": true
+   }
+  },
+  {
+   "step": "append",
+   "mark": "⑥",
+   "data": {
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01YEVX4NUmwhYf5hAZoPopP1",
+       "content": "Error: unit must be 'C' or 'F', got 'celsius'.",
+       "is_error": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "request",
+   "mark": "②",
+   "data": {
+    "turn": 1,
+    "n_messages": 3,
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "step": "response",
+   "mark": "③",
+   "data": {
+    "stop_reason": "tool_use",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "id": "toolu_01Pf4e1RZDK5SXepQNgsA7V7",
+       "caller": {
+        "type": "direct"
+       },
+       "input": {
+        "city": "Seoul",
+        "unit": "C"
+       },
+       "name": "get_weather",
+       "type": "tool_use"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "tool_run",
+   "mark": "⑤",
+   "data": {
+    "id": "toolu_01Pf4e1RZDK5SXepQNgsA7V7",
+    "name": "get_weather",
+    "input": {
+     "city": "Seoul",
+     "unit": "C"
+    }
+   }
+  },
+  {
+   "step": "tool_output",
+   "mark": "⑤",
+   "data": {
+    "id": "toolu_01Pf4e1RZDK5SXepQNgsA7V7",
+    "name": "get_weather",
+    "output": "Seoul: 12 °C, clear",
+    "is_error": false
+   }
+  },
+  {
+   "step": "append",
+   "mark": "⑥",
+   "data": {
+    "message": {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01Pf4e1RZDK5SXepQNgsA7V7",
+       "content": "Seoul: 12 °C, clear",
+       "is_error": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "request",
+   "mark": "②",
+   "data": {
+    "turn": 2,
+    "n_messages": 5,
+    "tools": [
+     "get_weather"
+    ]
+   }
+  },
+  {
+   "step": "response",
+   "mark": "③",
+   "data": {
+    "stop_reason": "end_turn",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "text": "It's 12 °C and clear in Seoul right now.",
+       "type": "text"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "done",
+   "mark": "④",
+   "data": {
+    "answer": "It's 12 °C and clear in Seoul right now.",
+    "turns": 3
+   }
+  }
+ ],
+ "sent_emails": []
+}
