@@ -169,7 +169,19 @@ async function init() {
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.id));
   const P = new URLSearchParams(location.search);   // e.g. ?scenario=mcp&mode=rec&pace=auto&run=1
   choose(P.get("scenario") && S.some(s => s.id === P.get("scenario")) ? P.get("scenario") : S[0].id);
-  if (STATIC) { setMode("rec"); $("mLive").style.display = "none"; $("q").readOnly = true; }
+  if (STATIC) {
+    setMode("rec"); $("mLive").style.display = "none"; $("q").readOnly = true;
+    $("q").title = "This copy replays recorded runs; the question cannot be changed here.";
+    $("q").style.opacity = "0.7";
+    const note = document.createElement("div");
+    note.className = "hint";
+    note.style.cssText = "padding:2px 16px 0;font-size:0.85em";
+    note.textContent = "Recorded runs only: this copy has no server, so the question cannot be changed. "
+      + "Press Run; in Step mode, press the space bar or Next for each step. "
+      + "To ask your own question, use the Day 2 notebooks.";
+    $("q").closest(".qbar").after(note);
+    setPace("auto");
+  }
   if (P.get("mode") === "rec") setMode("rec");
   if (P.get("pace") === "auto") setPace("auto");
   if (P.get("run")) run();
