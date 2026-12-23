@@ -109,6 +109,8 @@ h2 { font-size: 1.35rem; color: var(--navy); margin: 0 0 4px; font-weight: 700; 
 .nb .runs { font-size: 0.8rem; color: var(--muted); }
 .nb .acts { display: flex; gap: 8px; align-self: center; flex-wrap: wrap; justify-content: flex-end; }
 .note { margin: 16px 0 0; font-size: 0.92rem; color: var(--muted); max-width: 76ch; }
+h3.optional { margin: 28px 0 4px; font-size: 1.05rem; font-weight: 600; }
+h3.optional + .sub { margin-bottom: 12px; }
 kbd { font-family: "IBM Plex Mono", monospace; font-size: 0.8em; border: 1px solid var(--rule); border-bottom-width: 2px;
       border-radius: 4px; padding: 0 5px; background: var(--surface); color: var(--ink); }
 
@@ -175,11 +177,11 @@ footer .wrap { padding-top: 22px; padding-bottom: 32px; color: var(--muted); fon
         <div class="topic"><b>어텐션, LLM, 에이전트 입문</b><span>Attention, LLMs and an Introduction to Agents</span></div>
         <div class="acts"><a class="btn primary" href="slides/day1.pdf">Slides (PDF)</a><a class="btn secondary" href="#day-1">Notebooks</a></div>
       </div>
-      <div class="day later">
+      <div class="day">
         <div class="n"><span>Day</span>2</div>
         <div class="date">12/23 (Wed)</div>
         <div class="topic"><b>에이전트 루프</b><span>The Agent Loop</span></div>
-        <div class="acts"><a class="btn secondary" href="#demos">Demos</a></div>
+        <div class="acts"><a class="btn secondary" href="#day-2">Notebooks</a><a class="btn secondary" href="#demos">Demos</a></div>
       </div>
       <div class="day later">
         <div class="n"><span>Day</span>3</div>
@@ -246,6 +248,92 @@ footer .wrap { padding-top: 22px; padding-bottom: 32px; color: var(--muted); fon
     <p class="note"><b>Open in Colab</b> runs the notebook, and you can change the code.
       <b>Step through</b> shows the same code with the output recorded for each step, in the browser with nothing
       to install; <kbd>space</kbd> goes to the next step. 녹화된 출력으로 한 단계씩 넘겨 볼 수 있습니다.</p>
+  </section>
+
+  <section id="day-2">
+    <h2>Day 2 notebooks</h2>
+    <p class="sub">In the order of the code walkthrough. 실습 순서대로입니다.</p>
+    <div class="nbs">
+      <article class="nb">
+        <div class="k">1</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/01_one_tool_call.ipynb">One tool call, step by step</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/01_one_tool_call.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=one_tool_call">Step through</a>
+        </div>
+        <p class="what">The weather tool; request 1 (the model asks for the tool), the program runs it, request 2 (the model answers). <span class="runs">· local Qwen2.5-3B or Claude (MODEL switch)</span></p>
+      </article>
+      <article class="nb">
+        <div class="k">2</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/02_what_the_model_reads.ipynb">What the model reads</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/02_what_the_model_reads.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=what_the_model_reads">Step through</a>
+        </div>
+        <p class="what">The roles and the tools in the chat template; the probability of the tool call; the text growing with the call and the result; the same conversation in other formats. <span class="runs">· Qwen2.5-3B on the GPU</span></p>
+      </article>
+      <article class="nb">
+        <div class="k">3</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/03_minimal_loop.ipynb">The agent loop</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/03_minimal_loop.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=minimal_loop">Step through</a>
+        </div>
+        <p class="what">The same steps in a loop; a question that needs two calls; a step limit; a question with more cities. <span class="runs">· local Qwen2.5-3B or Claude (MODEL switch)</span></p>
+      </article>
+      <article class="nb">
+        <div class="k">4</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/04_your_own_agent.ipynb">Your own agent</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/04_your_own_agent.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=your_own_agent">Step through</a>
+        </div>
+        <p class="what">run_agent as a function, with a calculator, notes, a to-do list, and all the tools at once. <span class="runs">· local Qwen2.5-3B or Claude (MODEL switch)</span></p>
+      </article>
+    </div>
+    <h3 class="optional">Optional</h3>
+    <p class="sub">For after class. 수업 후에 더 보고 싶은 사람을 위한 노트북입니다.</p>
+    <div class="nbs">
+      <article class="nb">
+        <div class="k">11</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/11_react_by_hand.ipynb">ReAct by hand</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/11_react_by_hand.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=react_by_hand">Step through</a>
+        </div>
+        <p class="what">The loop written as plain text: Thought, Action and Observation lines, a stop sequence and a regular expression. <span class="runs">· local Qwen2.5-3B or Claude (MODEL switch)</span></p>
+      </article>
+      <article class="nb">
+        <div class="k">12</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/12_small_model_agent.ipynb">A small model as the agent</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/12_small_model_agent.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=small_model_agent">Step through</a>
+        </div>
+        <p class="what">The same loop with Qwen2.5-0.5B: where a small model fails, and a larger one. <span class="runs">· Qwen2.5-0.5B and 1.5B on the GPU</span></p>
+      </article>
+      <article class="nb">
+        <div class="k">13</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/13_workflow_vs_agent.ipynb">A workflow and an agent</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/13_workflow_vs_agent.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=workflow_vs_agent">Step through</a>
+        </div>
+        <p class="what">A fixed chain of two model calls versus the loop, and a request the workflow was not built for. <span class="runs">· local Qwen2.5-3B or Claude (MODEL switch)</span></p>
+      </article>
+      <article class="nb">
+        <div class="k">14</div>
+        <h3><a href="https://github.com/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/14_errors_as_observations.ipynb">Errors as observations</a></h3>
+        <div class="acts">
+          <a class="btn primary" href="https://colab.research.google.com/github/hongik-aicourses/agentic-ai-workshop-2026w/blob/main/notebooks/day2/14_errors_as_observations.ipynb">Open in Colab</a>
+          <a class="btn secondary" href="demos/day2/?demo=errors_as_observations">Step through</a>
+        </div>
+        <p class="what">A tool that rejects its arguments, with and without error handling; an error message that says too little. <span class="runs">· local Qwen2.5-3B or Claude (MODEL switch)</span></p>
+      </article>
+    </div>
+    <p class="note">With <code>MODEL = "local"</code> (the default) the notebooks run Qwen2.5 on Colab's GPU and need no API key;
+      <code>MODEL = "claude"</code> uses Claude with your own key, or shows the outputs recorded in class if there is none.
+      로컬 모델은 API 키가 필요 없습니다.</p>
   </section>
 
   <section id="demos">
