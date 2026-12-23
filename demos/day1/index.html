@@ -56,6 +56,8 @@ ol.steps li.cur { background: var(--accent-soft); }
 ol.steps li.cur::before { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 ol.steps li.err::before { background: var(--accent); color: #fff; border-color: var(--accent); }
 ol.steps li .live { font-size: 11px; color: var(--blue); }
+ol.steps li.prog { counter-increment: none; border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; margin-bottom: 4px; }
+ol.steps li.prog::before { content: "0"; }
 /* step view */
 .stitle { font-size: 21px; font-weight: 700; margin: 0 0 4px; }
 .explain { font-size: 16.5px; margin: 0 0 4px; }
@@ -214,7 +216,7 @@ function renderDays() {
 }
 
 function pickDemo(d) {
-  demo = d || null; cur = 0;
+  demo = d || null; cur = -1;                     // step 0: the whole program
   if (demo && !OUT[demo.id]) OUT[demo.id] = {};
   renderDays();
   $("dtitle").textContent = demo ? demo.title : "(no demos yet)";
@@ -225,7 +227,8 @@ function pickDemo(d) {
 
 function renderSteps() {
   const o = OUT[demo.id];
-  $("steps").innerHTML = demo.steps.map((s, i) => {
+  $("steps").innerHTML = (demo.program ? `<li class="prog ${cur === -1 ? "cur" : ""}" data-i="-1"><span>The whole program</span></li>` : "") +
+    demo.steps.map((s, i) => {
     const cls = [i === cur ? "cur" : "", o[i] && !o[i].err ? "done" : "", o[i] && o[i].err ? "err" : ""].join(" ");
     return `<li class="${cls}" data-i="${i}"><span>${esc(s.title)}${s.live ? ' <span class="live">API</span>' : ""}</span></li>`;
   }).join("");
@@ -234,7 +237,9 @@ function renderSteps() {
 
 function show() {
   if (!demo) { $("steps").innerHTML = ""; $("code").innerHTML = ""; $("out").innerHTML = ""; return; }
+  if (cur === -1 && !demo.program) cur = 0;
   renderSteps();
+  if (cur === -1) { showProgram(); updButtons(); return; }
   const s = demo.steps[cur];
   $("stepno").textContent = `step ${cur + 1} / ${demo.steps.length}`;
   $("stitle").textContent = s.title;
@@ -266,6 +271,19 @@ function show() {
   $("code").innerHTML = s.source.split("\n").map((l, i) => `<span class="ln"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
   renderOut();
   updButtons();
+}
+
+function showProgram() {         // step 0: the demo's code in one place, and the order the steps run in
+  $("stepno").textContent = `step 0 / ${demo.steps.length}`;
+  $("stitle").textContent = "The whole program";
+  $("explain").textContent = "All the code of this demo in one place. Each step is a function that takes st (what the "
+    + "steps share) and out (what the step shows). The lines at the end call the step functions in order; "
+    + "the next steps run them one at a time.";
+  $("sko").textContent = "이 데모의 전체 코드이다. 각 단계는 함수이고, 맨 끝의 줄들이 단계 함수를 차례로 호출한다.";
+  $("params").hidden = true; $("params").innerHTML = "";
+  $("code").innerHTML = demo.program.split("\n").map((l, i) => `<span class="ln"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
+  $("out").innerHTML = `<p class="hint">Press Next (or the space bar) to run step 1.</p>`;
+  $("status").textContent = "";
 }
 
 function renderOut() {
@@ -332,7 +350,7 @@ function params() {
 }
 
 function updButtons() {
-  $("back").disabled = running || cur === 0;
+  $("back").disabled = running || cur <= (demo && demo.program ? -1 : 0);
   $("next").disabled = running || !demo || cur >= demo.steps.length - 1 && !!OUT[demo.id][cur];
   $("run").disabled = $("all").disabled = $("reset").disabled = running || !demo;
 }
@@ -387,14 +405,15 @@ function run(target, opts = {}) {
 function setMode(m) { mode = m; $("mLive").classList.toggle("on", m === "live"); $("mRec").classList.toggle("on", m === "replay"); }
 $("mLive").onclick = () => setMode("live");
 $("mRec").onclick = () => setMode("replay");
-$("run").onclick = () => run(cur, {params: params()});
+$("run").onclick = () => cur === -1 ? $("next").click() : run(cur, {params: params()});
 $("next").onclick = () => {
+  if (cur === -1) { cur = 0; show(); if (!OUT[demo.id][0]) run(0, {params: params()}); return; }
   if (!OUT[demo.id][cur]) return run(cur, {params: params()});
   if (cur < demo.steps.length - 1) { cur++; show(); if (!OUT[demo.id][cur]) run(cur, {params: params()}); }
 };
-$("back").onclick = () => { if (cur > 0) { cur--; show(); } };
+$("back").onclick = () => { if (cur > (demo.program ? -1 : 0)) { cur--; show(); } };
 $("all").onclick = () => run(demo.steps.length - 1, {from: 0});
-$("reset").onclick = async () => { if (!STATIC) await fetch(`/api/reset?demo=${encodeURIComponent(demo.id)}`); OUT[demo.id] = {}; cur = 0; show(); };
+$("reset").onclick = async () => { if (!STATIC) await fetch(`/api/reset?demo=${encodeURIComponent(demo.id)}`); OUT[demo.id] = {}; cur = -1; show(); };
 $("save").onclick = () => { save = !save; $("save").classList.toggle("on", save); $("save").textContent = save ? "Save ●" : "Save ○"; };
 $("big").onclick = () => document.body.classList.toggle("big");
 document.addEventListener("keydown", e => {
