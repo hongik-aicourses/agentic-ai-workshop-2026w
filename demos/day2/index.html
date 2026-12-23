@@ -76,6 +76,9 @@ pre.code { margin: 0; font: 14px/1.5 var(--mono); background: var(--code-bg); bo
 .ln .c { color: #6b7480; font-style: italic; }
 .ln .k { color: var(--blue); font-weight: 600; }
 .ln .s { color: #8a3b12; }
+.ln.hl { background: var(--hl); }
+pre.code.prog { position: relative; max-height: calc(100vh - 400px); min-height: 220px; }   /* the whole program scrolls inside its box */
+.ln.dim { opacity: .42; }
 /* outputs */
 .out > * + * { margin-top: 10px; }
 .out .text { font-size: 16.5px; white-space: pre-wrap; }
@@ -268,9 +271,23 @@ function show() {
     }
     o[cur] = params();
   });
-  $("code").innerHTML = s.source.split("\n").map((l, i) => `<span class="ln"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
+  showCode(s.lines);
   renderOut();
   updButtons();
+}
+
+function showCode(ranges) {     // the whole program; with ranges, the step's lines highlighted and the rest dimmed
+  if (!demo.program) {
+    $("code").classList.remove("prog");
+    $("code").innerHTML = demo.steps[cur].source.split("\n").map((l, i) => `<span class="ln"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
+    return;
+  }
+  const on = n => ranges && ranges.some(([a, b]) => n >= a && n <= b);
+  $("code").innerHTML = demo.program.split("\n").map((l, i) =>
+    `<span class="ln ${ranges ? (on(i + 1) ? "hl" : "dim") : ""}" id="pl${i + 1}"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
+  const pre = $("code");
+  pre.classList.add("prog");
+  pre.scrollTop = ranges && ranges.length ? Math.max(0, $("pl" + ranges[0][0]).offsetTop - 8) : 0;
 }
 
 function showProgram() {         // step 0: the demo's code in one place, and the order the steps run in
@@ -281,7 +298,7 @@ function showProgram() {         // step 0: the demo's code in one place, and th
     + "the next steps run them one at a time.";
   $("sko").textContent = "이 데모의 전체 코드이다. 각 단계는 함수이고, 맨 끝의 줄들이 단계 함수를 차례로 호출한다.";
   $("params").hidden = true; $("params").innerHTML = "";
-  $("code").innerHTML = demo.program.split("\n").map((l, i) => `<span class="ln"><span class="n">${i + 1}</span>${hlPython(l)}</span>`).join("");
+  showCode(null);
   $("out").innerHTML = `<p class="hint">Press Next (or the space bar) to run step 1.</p>`;
   $("status").textContent = "";
 }
